@@ -1,0 +1,9 @@
+[runtime]
+state_dir = "/var/lib/security-monitor"
+command_timeout_seconds = 10
+command_output_limit_bytes = 256000
+
+[discord]
+enabled = false
+timeout_seconds = 5
+# Webhook is intentionally absent. At runtime use SECURITY_MONITOR_DISCORD_WEBHOOK.

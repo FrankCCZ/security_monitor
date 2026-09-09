@@ -1,0 +1,11 @@
+[Unit]
+Description=Run security monitor daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+Unit=security-monitor.service
+
+[Install]
+WantedBy=timers.target
