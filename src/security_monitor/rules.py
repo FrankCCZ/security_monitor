@@ -127,13 +127,18 @@ def evaluate(results: dict[str, CollectorResult], baseline: dict[str, Any]) -> l
                 findings.append(Finding(f"service.failed.{service['unit']}", Severity.WARNING, "Systemd unit failed", "systemd", "The unit is in the failed state.", {"unit": service["unit"], "sub": service.get("sub", "unknown")}))
     updates = results.get("updates")
     if updates and updates.status == Status.OK:
-        # One finding per package rather than one saying "three of them". The count is
-        # then in the Discord title for free, and — the reason that matters — the set of
-        # finding ids changes when a new package needs patching, which is the signal a
-        # future notify-on-change would have to fire on. A single lumped finding would
-        # look identical whether three packages or thirty were waiting.
-        for package in updates.facts.get("security_packages", []):
-            findings.append(Finding(f"updates.security.{package['name']}", Severity.WARNING, "Security update available", "updates", "The package can be upgraded from a security pocket.", {"package": package["name"], "pockets": ", ".join(package["pockets"])}))
+        # One finding for all waiting packages: the job is one
+        # `apt upgrade` however many packages it covers, so it is one WARNING.
+        # The number goes in the title because the title is all Discord gets. It is a bare
+        # count, never a package name; names stay in `evidence`. The id does not change
+        # when another package joins, so a future notify-on-change must compare
+        # `evidence["packages"]` rather than the set of ids.
+        packages = updates.facts.get("security_packages", [])
+        if packages:
+            # The collector caps the list at 200; the count is the real total.
+            count = updates.facts.get("security_count", len(packages))
+            title = "Security update available" + (f" ({count})" if count > 1 else "")
+            findings.append(Finding("updates.security", Severity.WARNING, title, "updates", "Packages can be upgraded from a security pocket.", {"count": count, "packages": ", ".join(package["name"] for package in packages)}))
         # State, like a full disk: true again tomorrow until somebody reboots. None means
         # the question could not be asked, and is left to the collector to explain.
         if updates.facts.get("reboot_required") is True:

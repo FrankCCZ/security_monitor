@@ -69,8 +69,10 @@ environment. The service template reads `/etc/security-monitor/discord.env`;
 restrict that file to its administrator and keep it outside the repository.
 
 Notifications include hostname, time, severity, finding titles and collector
-availability. Detailed evidence stays in local reports. Finding titles must remain
-constant strings without host-specific values.
+availability. Pending security updates are reported as a single warning whose title
+includes the number of packages; package names stay in local reports, as does all
+other detailed evidence. Apart from that count, finding titles must remain constant
+strings without host-specific values.
 
 ## Security and scope
 
